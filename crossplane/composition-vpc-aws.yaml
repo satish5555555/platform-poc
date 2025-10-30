@@ -1,3 +1,36 @@
 apiVersion: apiextensions.crossplane.io/v1
 kind: Composition
-...
+metadata:
+  name: vpc.aws.xinfra.example.org
+spec:
+  compositeTypeRef:
+    apiVersion: xinfra.example.org/v1
+    kind: CompositeVPC
+  mode: Pipeline
+  pipeline:
+    - step: render-vpc
+      functionRef:
+        name: crossplane-function-patch-and-transform
+      input:
+        apiVersion: v1
+        kind: Input
+        resources:
+          - name: vpc
+            base:
+              apiVersion: ec2.aws.crossplane.io/v1beta1
+              kind: VPC
+              spec:
+                forProvider:
+                  region: us-east-1            # 👈 ADD THIS LINE
+                  cidrBlock: "10.0.0.0/16"
+                  enableDnsSupport: true
+                  enableDnsHostNames: true
+                providerConfigRef:
+                  name: aws-provider
+            patches:
+              - fromFieldPath: "spec.forProvider.cidrBlock"
+                toFieldPath: "spec.forProvider.cidrBlock"
+    - step: mark-ready
+      functionRef:
+        name: crossplane-function-auto-ready
+
