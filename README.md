@@ -74,14 +74,18 @@ export AWS_DEFAULT_REGION="us-east-1"
 
 kubectl -n crossplane-system create secret generic aws-creds   --from-literal=key="$AWS_ACCESS_KEY_ID"   --from-literal=secret="$AWS_SECRET_ACCESS_KEY"
 
+
+
 cat <<EOF | kubectl apply -f -
 apiVersion: pkg.crossplane.io/v1
 kind: Provider
 metadata:
   name: provider-aws
 spec:
-  package: crossplane/provider-aws:master
+  package: xpkg.upbound.io/crossplane-contrib/provider-aws:v0.49.0
 EOF
+
+
 
 cat <<EOF | kubectl apply -f -
 apiVersion: aws.crossplane.io/v1beta1
